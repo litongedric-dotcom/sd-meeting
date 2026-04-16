@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数字出海会议纪要分析报告</title>
+<style>
+  :root {
+    --bg-primary: #0f1117;
+    --bg-secondary: #1a1d2e;
+    --bg-tertiary: #242842;
+    --bg-card: #1e2235;
+    --text-primary: #e8eaed;
+    --text-secondary: #9aa0b4;
+    --text-muted: #6b7280;
+    --accent: #6c63ff;
+    --accent-light: #8b83ff;
+    --accent-glow: rgba(108, 99, 255, 0.15);
+    --border: #2d3154;
+    --risk-high: #ef4444;
+    --risk-high-bg: rgba(239, 68, 68, 0.1);
+    --risk-mid: #f59e0b;
+    --risk-mid-bg: rgba(245, 158, 11, 0.1);
+    --risk-low: #10b981;
+    --risk-low-bg: rgba(16, 185, 129, 0.1);
+    --blue: #3b82f6;
+    --blue-bg: rgba(59, 130, 246, 0.1);
+    --nav-width: 280px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 80px;
+  }
+
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* ── Top Navigation ── */
+  .top-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: rgba(15, 17, 23, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    transition: box-shadow 0.3s;
+  }
+  .top-nav.scrolled {
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+  .top-nav-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    height: 64px;
+  }
+  .nav-brand {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent-light);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-brand span { font-size: 22px; }
+  .nav-links {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-link {
+    padding: 8px 14px;
+    border-radius: 8px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    white-space: nowrap;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .nav-link:hover, .nav-link.active {
+    background: var(--accent-glow);
+    color: var(--accent-light);
+  }
+  .search-box {
+    position: relative;
+    min-width: 200px;
+  }
+  .search-box input {
+    width: 100%;
+    padding: 8px 14px 8px 36px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-box input:focus {
+    border-color: var(--accent);
+  }
+  .search-box::before {
+    content: "🔍";
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+  }
+  .search-results-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    max-height: 320px;
+    overflow-y: auto;
+    z-index: 2000;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+  .search-results-dropdown.show { display: block; }
+  .search-result-item {
+    padding: 10px 14px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .search-result-item:last-child { border-bottom: none; }
+  .search-result-item:hover { background: var(--accent-glow); }
+  .search-result-item mark {
+    background: var(--accent);
+    color: #fff;
+    border-radius: 2px;
+    padding: 0 2px;
+  }
+  .search-result-section {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .search-no-result {
+    padding: 14px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  /* ── Mobile nav toggle ── */
+  .nav-toggle {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    font-size: 24px;
+    cursor: pointer;
+  }
+
+  /* ── Main Content ── */
+  .main-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 88px 24px 60px;
+  }
+
+  /* ── Hero Header ── */
+  .hero {
+    text-align: center;
+    padding: 48px 0 36px;
+  }
+  .hero h1 {
+    font-size: 36px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #6c63ff, #48c6ef);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+  }
+  .hero-meta {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    color: var(--text-secondary);
+    font-size: 14px;
+  }
+  .hero-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ── Data Highlight Cards ── */
+  .data-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin: 32px 0 48px;
+  }
+  .data-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 20px;
+    text-align: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .data-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), #48c6ef);
+  }
+  .data-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(108, 99, 255, 0.15);
+  }
+  .data-card-icon { font-size: 28px; margin-bottom: 8px; }
+  .data-card-value {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent-light);
+    margin-bottom: 4px;
+  }
+  .data-card-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  /* ── Sections ── */
+  .section {
+    margin-bottom: 36px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--bg-secondary);
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s;
+  }
+  .section-header:hover {
+    background: var(--bg-tertiary);
+  }
+  .section-header h2 {
+    font-size: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-header h2 .section-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--accent-glow);
+    color: var(--accent-light);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .section-toggle {
+    font-size: 20px;
+    transition: transform 0.3s;
+    color: var(--text-muted);
+  }
+  .section.collapsed .section-toggle {
+    transform: rotate(-90deg);
+  }
+  .section-body {
+    padding: 0 24px 24px;
+    transition: max-height 0.4s ease, opacity 0.3s ease, padding 0.3s ease;
+    overflow: hidden;
+  }
+  .section.collapsed .section-body {
+    max-height: 0 !important;
+    opacity: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  /* ── Content Typography ── */
+  .section-body h3 {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 24px 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-primary);
+  }
+  .section-body h3:first-child { margin-top: 8px; }
+  .section-body h4 {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 18px 0 8px;
+    color: var(--accent-light);
+  }
+  .section-body p {
+    margin-bottom: 12px;
+    color: var(--text-secondary);
+  }
+  .section-body ul, .section-body ol {
+    margin: 8px 0 16px 20px;
+    color: var(--text-secondary);
+  }
+  .section-body li {
+    margin-bottom: 6px;
+  }
+  .section-body li strong {
+    color: var(--text-primary);
+  }
+
+  /* ── Subsection Cards ── */
+  .sub-card {
+    background: var(--bg-tertiary);
+    border-radius: 12px;
+    padding: 20px;
+    margin: 16px 0;
+    border-left: 3px solid var(--accent);
+  }
+  .sub-card.strategy { border-left-color: #48c6ef; }
+  .sub-card.market { border-left-color: #f59e0b; }
+  .sub-card.risk { border-left-color: var(--risk-high); }
+
+  /* ── Badges ── */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 2px 4px 2px 0;
+    white-space: nowrap;
+  }
+  .badge-accent { background: var(--accent-glow); color: var(--accent-light); }
+  .badge-blue { background: var(--blue-bg); color: var(--blue); }
+  .badge-green { background: var(--risk-low-bg); color: var(--risk-low); }
+  .badge-yellow { background: var(--risk-mid-bg); color: var(--risk-mid); }
+  .badge-red { background: var(--risk-high-bg); color: var(--risk-high); }
+
+  /* ── Tables ── */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 16px 0;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  thead th {
+    background: var(--bg-tertiary);
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s;
+    position: relative;
+  }
+  thead th:hover { background: #2e3355; }
+  thead th .sort-icon {
+    margin-left: 4px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  thead th.sort-asc .sort-icon::after { content: " ▲"; color: var(--accent-light); }
+  thead th.sort-desc .sort-icon::after { content: " ▼"; color: var(--accent-light); }
+  tbody td {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    color: var(--text-secondary);
+  }
+  tbody tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+  tbody tr:hover { background: var(--accent-glow); }
+
+  /* ── Decision List ── */
+  .decision-list {
+    counter-reset: decision;
+    list-style: none;
+    margin-left: 0;
+    padding-left: 0;
+  }
+  .decision-list li {
+    counter-increment: decision;
+    position: relative;
+    padding: 14px 14px 14px 52px;
+    margin-bottom: 10px;
+    background: var(--bg-tertiary);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    transition: border-color 0.2s;
+  }
+  .decision-list li:hover { border-color: var(--accent); }
+  .decision-list li::before {
+    content: counter(decision);
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent-glow);
+    color: var(--accent-light);
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── Risk Assessment ── */
+  .risk-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin: 16px 0;
+  }
+  .risk-item {
+    padding: 18px 20px;
+    border-radius: 12px;
+    border-left: 4px solid;
+  }
+  .risk-item.high {
+    background: var(--risk-high-bg);
+    border-left-color: var(--risk-high);
+  }
+  .risk-item.mid {
+    background: var(--risk-mid-bg);
+    border-left-color: var(--risk-mid);
+  }
+  .risk-item.low {
+    background: var(--risk-low-bg);
+    border-left-color: var(--risk-low);
+  }
+  .risk-item .risk-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .risk-item.high .risk-label { color: var(--risk-high); }
+  .risk-item.mid .risk-label { color: var(--risk-mid); }
+  .risk-item.low .risk-label { color: var(--risk-low); }
+  .risk-item .risk-title {
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+  .risk-item .risk-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  /* ── Opportunity cards ── */
+  .opp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin: 16px 0;
+  }
+  .opp-card {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .opp-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+  }
+  .opp-card-num {
+    font-size: 12px;
+    color: var(--accent-light);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .opp-card-title {
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+  }
+  .opp-card-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  /* ── Architecture Diagram ── */
+  .arch-diagram {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 20px 0;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .arch-layer {
+    padding: 18px 24px;
+    border-radius: 12px;
+    text-align: center;
+    font-weight: 600;
+  }
+  .arch-layer.top {
+    background: linear-gradient(135deg, rgba(108,99,255,0.25), rgba(72,198,239,0.25));
+    border: 1px solid rgba(108,99,255,0.4);
+    color: var(--accent-light);
+  }
+  .arch-layer.mid {
+    background: linear-gradient(135deg, rgba(59,130,246,0.2), rgba(16,185,129,0.2));
+    border: 1px solid rgba(59,130,246,0.35);
+    color: var(--blue);
+  }
+  .arch-layer.bottom {
+    background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(239,68,68,0.15));
+    border: 1px solid rgba(245,158,11,0.3);
+    color: var(--risk-mid);
+  }
+  .arch-arrow {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  /* ── Person Tags ── */
+  .person-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .person-tag {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--bg-tertiary);
+    border-radius: 10px;
+    padding: 14px;
+    border: 1px solid var(--border);
+  }
+  .person-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--accent-glow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .person-info { flex: 1; }
+  .person-name { font-weight: 700; font-size: 14px; }
+  .person-role { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center;
+    padding: 32px 0;
+    color: var(--text-muted);
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+
+  /* ── Highlight for search ── */
+  .search-highlight {
+    background: rgba(108, 99, 255, 0.3);
+    outline: 2px solid var(--accent);
+    border-radius: 4px;
+    padding: 0 2px;
+    animation: pulse-highlight 1.5s ease-out;
+  }
+  @keyframes pulse-highlight {
+    0% { outline-color: var(--accent); }
+    100% { outline-color: transparent; }
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .nav-links { display: none; }
+    .nav-links.open {
+      display: flex;
+      flex-direction: column;
+      position: absolute;
+      top: 64px;
+      left: 0;
+      right: 0;
+      background: var(--bg-primary);
+      border-bottom: 1px solid var(--border);
+      padding: 12px;
+      gap: 4px;
+    }
+    .nav-toggle { display: block; }
+    .search-box { min-width: 140px; }
+    .hero h1 { font-size: 26px; }
+    .data-cards { grid-template-columns: repeat(2, 1fr); }
+    .section-header h2 { font-size: 17px; }
+    .section-body { padding: 0 16px 16px; }
+  }
+  @media (max-width: 480px) {
+    .data-cards { grid-template-columns: 1fr; }
+    .top-nav-inner { padding: 0 12px; }
+    .main-container { padding: 76px 12px 40px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Top Navigation ── -->
+<nav class="top-nav" id="topNav">
+  <div class="top-nav-inner">
+    <div class="nav-brand"><span>🌏</span> 数字出海分析</div>
+    <button class="nav-toggle" id="navToggle" aria-label="菜单">☰</button>
+    <div class="nav-links" id="navLinks">
+      <a class="nav-link" data-target="section1">一、核心议题</a>
+      <a class="nav-link" data-target="section2">二、讨论内容</a>
+      <a class="nav-link" data-target="section3">三、决策共识</a>
+      <a class="nav-link" data-target="section4">四、待办事项</a>
+      <a class="nav-link" data-target="section5">五、关键信息</a>
+      <a class="nav-link" data-target="section6">六、观察想法</a>
+    </div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="搜索内容..." autocomplete="off">
+      <div class="search-results-dropdown" id="searchDropdown"></div>
+    </div>
+  </div>
+</nav>
+
+<div class="main-container">
+
+  <!-- ── Hero ── -->
+  <header class="hero">
+    <h1>数字出海相关业务讨论<br>会议纪要分析报告</h1>
+    <div class="hero-meta">
+      <div class="hero-meta-item">🕘 会议时间：约1.5小时（21:30–23:00）</div>
+      <div class="hero-meta-item">👥 参会者：山冬 · 师兄（海上牧云）· 师傅（大碗米线）</div>
+      <div class="hero-meta-item">📡 腾讯会议（自动转录）</div>
+    </div>
+  </header>
+
+  <!-- ── Key Data Cards ── -->
+  <div class="data-cards">
+    <div class="data-card">
+      <div class="data-card-icon">💰</div>
+      <div class="data-card-value">3000万</div>
+      <div class="data-card-label">越南项目整体投入（人民币）</div>
+    </div>
+    <div class="data-card">
+      <div class="data-card-icon">🏛️</div>
+      <div class="data-card-value">25%</div>
+      <div class="data-card-label">中央资金占比</div>
+    </div>
+    <div class="data-card">
+      <div class="data-card-icon">🏢</div>
+      <div class="data-card-value">7000㎡</div>
+      <div class="data-card-label">云南OPC空间面积</div>
+    </div>
+    <div class="data-card">
+      <div class="data-card-icon">📋</div>
+      <div class="data-card-value">3项</div>
+      <div class="data-card-label">已获批中央资金项目</div>
+    </div>
+    <div class="data-card">
+      <div class="data-card-icon">🎯</div>
+      <div class="data-card-value">1500万</div>
+      <div class="data-card-label">51%控股线</div>
+    </div>
+    <div class="data-card">
+      <div class="data-card-icon">🌐</div>
+      <div class="data-card-value">200亿</div>
+      <div class="data-card-label">老挝广投算力投资</div>
+    </div>
+    <div class="data-card">
+      <div class="data-card-icon">🎬</div>
+      <div class="data-card-value">$4000</div>
+      <div class="data-card-label">虚拟体验馆复制成本</div>
+    </div>
+    <div class="data-card">
+      <div class="data-card-icon">📊</div>
+      <div class="data-card-value">9项</div>
+      <div class="data-card-label">核心议题数量</div>
+    </div>
+  </div>
+
+  <!-- ── Section 1: 核心议题 ── -->
+  <div class="section" id="section1">
+    <div class="section-header" onclick="toggleSection(this)">
+      <h2><span class="section-num">一</span> 会议核心议题</h2>
+      <span class="section-toggle">▼</span>
+    </div>
+    <div class="section-body">
+      <ol>
+        <li><strong>AI音乐与AI影视技术的现状与趋势判断</strong></li>
+        <li><strong>数字文化出海的整体战略框架</strong> <span class="badge badge-red">核心议题</span></li>
+        <li><strong>东南亚市场拓展计划</strong>（越南、老挝、柬埔寨）</li>
+        <li><strong>哈萨克斯坦国家影视中心合作机会</strong></li>
+        <li><strong>商业模式设计</strong>：影棚+文旅+素人明星选秀闭环</li>
+        <li><strong>资金来源与投资结构</strong>：中央资金、引导基金、本地合作</li>
+        <li><strong>OPC（内容生产社区）网络化布局</strong></li>
+        <li><strong>国企转型困境与组织内部障碍</strong></li>
+        <li><strong>团队分工与近期行动安排</strong></li>
+      </ol>
+
+      <h3>👥 参会者角色定位</h3>
+      <div class="person-grid">
+        <div class="person-tag">
+          <div class="person-avatar">🎯</div>
+          <div class="person-info">
+            <div class="person-name">大碗米线（师傅）</div>
+            <div class="person-role">战略设计师 · 话语权最大 · 政策资源+资金通道</div>
+          </div>
+        </div>
+        <div class="person-tag">
+          <div class="person-avatar">⚡</div>
+          <div class="person-info">
+            <div class="person-name">海上牧云（师兄）</div>
+            <div class="person-role">执行层角色 · 务实推进 · 承受组织压力</div>
+          </div>
+        </div>
+        <div class="person-tag">
+          <div class="person-avatar">💡</div>
+          <div class="person-info">
+            <div class="person-name">山冬（中智AI-李峂）</div>
+            <div class="person-role">技术趋势判断 · 行业案例分享 · 线下调研对接</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Section 2: 关键讨论内容 ── -->
+  <div class="section" id="section2">
+    <div class="section-header" onclick="toggleSection(this)">
+      <h2><span class="section-num">二</span> 关键讨论内容</h2>
+      <span class="section-toggle">▼</span>
+    </div>
+    <div class="section-body">
+
+      <!-- 2.1 -->
+      <h3>2.1 AI音乐与AI影视技术现状</h3>
+      <div class="sub-card">
+        <h4>🎵 大碗米线（师傅）的观点</h4>
+        <ul>
+          <li>新版AI音乐质量较旧版有<strong>显著提升</strong>，层次感更强，已接近真人水平</li>
+          <li>局部修改后的生成效果仍然生硬，工具在严格约束下难以优化局部段落</li>
+          <li>对国产AI音乐厂商（如 <span class="badge badge-yellow">Mureka</span>）自称对标国际水准（Suno）持<strong>强烈质疑</strong></li>
+          <li>预测未来<strong>90%的内容将由AI生成</strong>，今年是AI视频商用化的转折点</li>
+        </ul>
+      </div>
+      <div class="sub-card">
+        <h4>🔍 山冬的观点</h4>
+        <ul>
+          <li>认可AI音乐进步，但指出当前缺乏API支持，只能通过指令路径操作</li>
+          <li>以AI漫剧<span class="badge badge-accent">《菩提灵石》</span>击败真人剧登顶热播榜为案例</li>
+          <li>强调内容质量的核心在于<strong>选题和叙事</strong>，而非技术完美度</li>
+          <li>推荐了影视行业AI专家<strong>郑林</strong>的分析文章</li>
+        </ul>
+      </div>
+
+      <!-- 2.2 -->
+      <h3>2.2 AI+虚拟拍摄的融合方案</h3>
+      <div class="sub-card strategy">
+        <h4>🎬 大碗米线提出的混合生产模式</h4>
+        <ul>
+          <li>AI生成视频主干内容以大幅<strong>降低成本</strong></li>
+          <li>精细的人物微表情、情感表达等仍用<strong>虚拟拍摄</strong>（Virtual Production）完成</li>
+          <li>举例：AI生成满意的微表情可能需要"抽卡"上百次，而虚拟拍摄3秒即可完成</li>
+          <li>混合模式既保持艺术风格一致性，又能显著节省成本</li>
+          <li>预判：未来<strong>实景拍摄将成为小众</strong>，AI+虚拟拍摄融合互补是主流趋势</li>
+          <li>AI赛道本质上是动画制作流程的替代者，技术变革更多在效率层面</li>
+        </ul>
+      </div>
+
+      <!-- 2.3 -->
+      <h3>2.3 数字文化出海整体战略</h3>
+      <h4>📐 三层架构</h4>
+      <div class="arch-diagram">
+        <div class="arch-layer top">🔝 顶层：选秀机制快速孵化本地流量明星 → 商业闭环</div>
+        <div class="arch-arrow">⬆</div>
+        <div class="arch-layer mid">⚙️ 中层：中国技术输出能力（虚拟拍摄、AI生产工具链）</div>
+        <div class="arch-arrow">⬆</div>
+        <div class="arch-layer bottom">📦 底层：文化采集形成的数字数据网络（各国影棚+数字资产）</div>
+      </div>
+
+      <div class="sub-card strategy">
+        <h4>🏗️ 核心模式："影棚+文旅+素人明星"</h4>
+        <ul>
+          <li>在东南亚各国投资建设<strong>轻量化影棚</strong></li>
+          <li>初期以数字文旅项目（如虚拟体验馆，约<strong>$4000</strong>可复制）为切入点</li>
+          <li>通过音乐选秀发掘和培养本地化"素人明星"</li>
+          <li>影棚定位类比"手机硬件"——需要大规模铺开的基础设施</li>
+        </ul>
+      </div>
+
+      <div class="sub-card strategy">
+        <h4>📊 两端差异化策略</h4>
+        <ul>
+          <li><span class="badge badge-blue">越南等较发达市场</span> 通过MCN明星矩阵获取订单价值</li>
+          <li><span class="badge badge-yellow">老挝、柬埔寨等欠发达市场</span> 依赖数字文旅管理项目获取收入</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h4>🏛️ 政策背景</h4>
+        <ul>
+          <li>已拿下云南省"数字文化出海"<strong>牵头权</strong></li>
+          <li>已获批<strong>三项中央资金</strong>（规模可观）</li>
+          <li>中央资金占 <span class="badge badge-accent">25%</span>，剩余需自筹</li>
+          <li>项目方案经省发改委上报国家发改委</li>
+        </ul>
+      </div>
+
+      <!-- 2.4 -->
+      <h3>2.4 投资结构与资金设计</h3>
+      <div class="sub-card">
+        <h4>💰 引导基金模式</h4>
+        <ul>
+          <li>用50%资金撬动当地资源，通过回款机制确保资金安全退出</li>
+          <li>轻资产模式输出国内虚拟拍摄标准</li>
+          <li>重点国家（越南）自投，其余地区寻求外部合作</li>
+        </ul>
+      </div>
+      <div class="sub-card">
+        <h4>🇻🇳 越南项目预算</h4>
+        <ul>
+          <li>整体投入约 <strong>3000万人民币</strong></li>
+          <li>小型影棚约<strong>四五百万</strong></li>
+          <li><strong>1500万</strong>对应51%股权控制线</li>
+          <li>若能出资即可控股越南公司</li>
+        </ul>
+      </div>
+      <div class="sub-card">
+        <h4>📋 资金来源</h4>
+        <ul>
+          <li>中央专项资金（25%）</li>
+          <li>省级专项资金</li>
+          <li>自筹资金</li>
+          <li>引导基金撬动本地投资方</li>
+          <li>潜在合作方：<span class="badge badge-blue">云投集团</span>（云南省少数有资金实力的平台）</li>
+        </ul>
+      </div>
+
+      <!-- 2.5 -->
+      <h3>2.5 各市场分析</h3>
+
+      <div class="sub-card market">
+        <h4>🇻🇳 越南（战略核心）<span class="badge badge-red">最高优先级</span></h4>
+        <ul>
+          <li>被定位为最重要的突破口——大碗米线用"<strong>推塔</strong>"比喻其战略紧迫性</li>
+          <li>经济水平较高、市场潜力巨大</li>
+          <li>文化市场以模仿为主，但已有成熟运作机制</li>
+          <li>需研究市场准入政策、竞争环境、影视制作市场、明星/网红运作模式</li>
+          <li>意识形态风险需权衡，可能需采用<strong>本地代理模式</strong></li>
+        </ul>
+      </div>
+      <div class="sub-card market">
+        <h4>🇱🇦🇰🇭 老挝和柬埔寨（初期试点）<span class="badge badge-yellow">试点验证</span></h4>
+        <ul>
+          <li>用于验证商业模式和获取经验</li>
+          <li>大碗米线坚持<strong>自投自建</strong></li>
+          <li>老挝有广投<strong>200亿算力投资</strong>，需要应用层支撑——双方看到供需匹配机会</li>
+          <li>利用两地文旅资源弥补当地电影工业缺失</li>
+        </ul>
+      </div>
+      <div class="sub-card market">
+        <h4>🇰🇿 哈萨克斯坦（潜力市场）<span class="badge badge-blue">待评估</span></h4>
+        <ul>
+          <li>国家层面正在规划建设国家影视中心</li>
+          <li>哈方可能承担<strong>50%</strong>资金</li>
+          <li>大碗米线坚持影棚必须由己方建设才会投资（控制权诉求）</li>
+          <li>当前对该市场了解不足，需实地考察</li>
+        </ul>
+      </div>
+      <div class="sub-card market">
+        <h4>🇧🇩 孟加拉国（观望）<span class="badge badge-accent">观望中</span></h4>
+        <ul>
+          <li>存在商机但环境艰苦且政局不稳</li>
+          <li>中建在当地有高层资源，可作为潜在突破口</li>
+        </ul>
+      </div>
+
+      <!-- 2.6 -->
+      <h3>2.6 OPC网络化布局</h3>
+      <div class="sub-card">
+        <h4>🌐 山冬提出的线上线下融合观点</h4>
+        <ul>
+          <li>分享了北京亦庄<span class="badge badge-accent">V2 AGI社区</span>的案例——政府支持+线下资源整合</li>
+          <li>强调线下XR设备和AIGC音乐选秀的独特价值</li>
+          <li>线下体验是AI时代<strong>无法替代</strong>的核心优势（"必须人到现场"）</li>
+          <li>主动请缨负责线下调研对接，建议实地考察北京案例</li>
+        </ul>
+      </div>
+      <div class="sub-card">
+        <h4>🏗️ 大碗米线的OPC规划</h4>
+        <ul>
+          <li>计划利用云南<strong>7000平米</strong>空间打造OPC社区作为连接枢纽</li>
+          <li>从单向翻译输出转向跨语种的本地化内容生产网络</li>
+          <li>将各地OPC节点串联成网，以专业化服务南亚、东南亚市场</li>
+          <li>避免过去盲目投资教训，聚焦<strong>网络能力建设</strong></li>
+        </ul>
+      </div>
+
+      <!-- 2.7 -->
+      <h3>2.7 生产关系变革判断</h3>
+      <div class="sub-card risk">
+        <h4>⚡ 大碗米线的核心论断</h4>
+        <ul>
+          <li>传统影视机构将因AI技术普及而<strong>萎缩</strong></li>
+          <li>"个体户+AI工具"才是未来内容生产的<strong>主流模式</strong></li>
+          <li>团队化生产即将消亡，人力成本核算体系将被彻底颠覆</li>
+          <li>当前创业生态仅有<strong>1%成功率</strong>，可将失败创业者转化为AI工具赋能的生产力工人</li>
+          <li>大模型领域已趋饱和，多数企业只是跟风炒作，应聚焦能快速盈利的务实合作</li>
+        </ul>
+      </div>
+      <div class="sub-card">
+        <h4>📌 海上牧云佐证的案例</h4>
+        <ul>
+          <li>老挝有人试图用当地低成本人力接国内AI视频订单，面临<strong>语言培训不足</strong>和<strong>订单短缺</strong>的双重困境</li>
+          <li>这种外包模式已过时，需要"前端选秀创造需求"的闭环逻辑</li>
+        </ul>
+      </div>
+
+      <!-- 2.8 -->
+      <h3>2.8 国企转型困境</h3>
+      <div class="sub-card risk">
+        <h4>⚠️ 海上牧云反映的现实问题</h4>
+        <ul>
+          <li>上湾分公司年亏损<strong>70万</strong>，但关停会导致两年内累计亏损<strong>260万</strong></li>
+          <li>集团考核压力是核心障碍——新业务投入与历史亏损叠加导致决策僵局</li>
+          <li>高层人事变动（老杨离职）导致<strong>决策真空</strong></li>
+          <li>新领导缺乏业务背景，沟通存在障碍</li>
+          <li>集团各部门都在索要材料，实际只有他和新同事两人能处理</li>
+          <li>历史资料缺失加剧工作困难</li>
+        </ul>
+      </div>
+      <div class="sub-card">
+        <h4>💡 大碗米线的应对思路</h4>
+        <ul>
+          <li>领导并非拒绝执行，而是缺乏理解，需调整沟通方式</li>
+          <li>可通过国资委获得<strong>考核豁免</strong></li>
+          <li>强调"<strong>先数字化后智能化</strong>"的渐进路径</li>
+          <li>他本人工作重点将转向数字文化出海业务，现有平台项目可能因人事调整而搁置</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Section 3: 重要决策与共识 ── -->
+  <div class="section" id="section3">
+    <div class="section-header" onclick="toggleSection(this)">
+      <h2><span class="section-num">三</span> 重要决策与共识</h2>
+      <span class="section-toggle">▼</span>
+    </div>
+    <div class="section-body">
+      <ol class="decision-list">
+        <li><strong>越南是战略核心</strong>：三方共识越南市场是最优先突破口，必须尽快启动实地考察</li>
+        <li><strong>"影棚+文旅+素人明星"模式确立</strong>：以轻量化影棚为基础设施，数字文旅为切入点，素人明星选秀为商业闭环</li>
+        <li><strong>音乐赛道先行</strong>：音乐是限制最少、见效最快的赛道，优先启动海外素人明星打造计划</li>
+        <li><strong>AI+虚拟拍摄融合路线</strong>：放弃纯AI生产路线，转向AI负责主干+虚拟拍摄解决细节的混合模式</li>
+        <li><strong>核心资产必须自控</strong>：影棚、数据、内容生产体系必须由己方掌控</li>
+        <li><strong>引导基金+本地化运营框架</strong>：用部分资金撬动本地资源，通过回款机制确保退出</li>
+        <li><strong>老挝和柬埔寨自投自建</strong>：作为试点验证商业模式</li>
+        <li><strong>资金到位是一切前提</strong>：合作伙伴必须能出资，不接受空谈</li>
+        <li><strong>团队需先理解整体方案</strong>：三个计划需闭环看待，不能割裂理解</li>
+        <li><strong>提高沟通频率</strong>：提议每周同步会加速推进</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- ── Section 4: 待办事项 ── -->
+  <div class="section" id="section4">
+    <div class="section-header" onclick="toggleSection(this)">
+      <h2><span class="section-num">四</span> 待办事项</h2>
+      <span class="section-toggle">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="table-wrap">
+        <table id="actionTable">
+          <thead>
+            <tr>
+              <th data-col="0">序号 <span class="sort-icon"></span></th>
+              <th data-col="1">负责人 <span class="sort-icon"></span></th>
+              <th data-col="2">事项 <span class="sort-icon"></span></th>
+              <th data-col="3">时间节点 <span class="sort-icon"></span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td><span class="badge badge-blue">海上牧云（师兄）</span></td>
+              <td>前往越南实地考察，重点调研市场准入、竞争环境、影视制作市场、明星/网红运作模式</td>
+              <td><span class="badge badge-yellow">5月中下旬</span></td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td><span class="badge badge-accent">山冬</span></td>
+              <td>待大碗米线确认时间后，前往哈萨克斯坦考察国家影视中心项目，评估合作可行性</td>
+              <td><span class="badge badge-accent">待定</span></td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td><span class="badge badge-green">大碗米线（师傅）</span></td>
+              <td>推动寻找罗云鹏及本地投资方，落实老挝和柬埔寨项目</td>
+              <td><span class="badge badge-yellow">持续推进</span></td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td><span class="badge badge-accent">山冬</span> &amp; <span class="badge badge-blue">海上牧云</span></td>
+              <td>审阅大碗米线发送的"数字文化出海"项目正式方案，理解三个计划的整体框架</td>
+              <td><span class="badge badge-red">尽快</span></td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td><span class="badge badge-green">大碗米线</span></td>
+              <td>优先启动海外音乐赛道的素人明星打造计划</td>
+              <td><span class="badge badge-yellow">近期启动</span></td>
+            </tr>
+            <tr>
+              <td>6</td>
+              <td><span class="badge badge-accent">山冬</span></td>
+              <td>负责线下OPC调研对接，实地考察北京亦庄V2 AGI社区等案例</td>
+              <td><span class="badge badge-accent">待定</span></td>
+            </tr>
+            <tr>
+              <td>7</td>
+              <td><span class="badge badge-accent">山冬</span></td>
+              <td>对接云投集团（有熟人关系可牵线），建立合作联系</td>
+              <td><span class="badge badge-yellow">近期</span></td>
+            </tr>
+            <tr>
+              <td>8</td>
+              <td><span class="badge badge-green">大碗米线</span></td>
+              <td>理清省发改委上报国家发改委的具体内容，明确资金拨付流程</td>
+              <td><span class="badge badge-yellow">持续推进</span></td>
+            </tr>
+            <tr>
+              <td>9</td>
+              <td><span class="badge badge-red">全员</span></td>
+              <td>建立每周同步会机制，加速项目推进节奏</td>
+              <td><span class="badge badge-red">即刻执行</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Section 5: 关键信息与数据 ── -->
+  <div class="section" id="section5">
+    <div class="section-header" onclick="toggleSection(this)">
+      <h2><span class="section-num">五</span> 关键信息与数据</h2>
+      <span class="section-toggle">▼</span>
+    </div>
+    <div class="section-body">
+
+      <h3>🏢 提及的公司/机构/平台</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>机构名称</th>
+              <th>说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Mureka</strong></td><td>国产AI音乐厂商，自称对标Suno，三人对其持质疑态度</td></tr>
+            <tr><td><strong>Suno</strong></td><td>国际领先AI音乐平台，作为行业标杆被提及</td></tr>
+            <tr><td><strong>字节跳动</strong></td><td>其C端2.0企业充值门槛为千万级</td></tr>
+            <tr><td><strong>中建八局</strong></td><td>海上牧云与其老挝负责人关系良好，可协助越南业务对接</td></tr>
+            <tr><td><strong>云投集团</strong></td><td>云南省少数有资金实力的平台，山冬有熟人关系可对接</td></tr>
+            <tr><td><strong>广投</strong></td><td>在老挝有200亿算力投资，需要应用层支撑</td></tr>
+            <tr><td><strong>V2 AGI社区</strong></td><td>北京亦庄的AI社区，政府支持+线下资源整合的成功案例</td></tr>
+            <tr><td><strong>金彩公司</strong></td><td>高管因窝藏包庇罪被刑拘（与主线无关的插曲）</td></tr>
+            <tr><td><strong>昆仑旅集团</strong></td><td>管理范围近期有调整</td></tr>
+            <tr><td><strong>滇海</strong></td><td>涉及增资和影视产业园事宜</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>📊 关键数据汇总</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>数据项</th><th>数值</th><th>备注</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>越南项目整体投入</td><td><strong>约3000万人民币</strong></td><td>战略核心项目</td></tr>
+            <tr><td>小型影棚建设</td><td><strong>约四五百万</strong></td><td>单个影棚</td></tr>
+            <tr><td>51%控股线</td><td><strong>1500万</strong></td><td>越南公司控股</td></tr>
+            <tr><td>中央资金占比</td><td><strong>25%</strong></td><td>剩余自筹</td></tr>
+            <tr><td>哈萨克斯坦项目</td><td>哈方承担 <strong>50%</strong></td><td>待评估</td></tr>
+            <tr><td>上湾分公司年亏损</td><td><strong>70万</strong></td><td>关停则两年累亏260万</td></tr>
+            <tr><td>海上牧云月底活动</td><td><strong>2000万</strong>规模</td><td>—</td></tr>
+            <tr><td>虚拟体验馆复制成本</td><td>约 <strong>$4000</strong></td><td>跨国可复制</td></tr>
+            <tr><td>云南OPC空间</td><td><strong>7000平米</strong></td><td>连接枢纽</td></tr>
+            <tr><td>已获批中央资金项目</td><td><strong>3项</strong></td><td>规模可观</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>👤 关键人物</h3>
+      <div class="person-grid">
+        <div class="person-tag">
+          <div class="person-avatar">📝</div>
+          <div class="person-info">
+            <div class="person-name">郑林</div>
+            <div class="person-role">影视行业AI专家，山冬推荐其文章</div>
+          </div>
+        </div>
+        <div class="person-tag">
+          <div class="person-avatar">🔑</div>
+          <div class="person-info">
+            <div class="person-name">罗云鹏</div>
+            <div class="person-role">关键人员，与老挝/柬埔寨项目落地相关</div>
+          </div>
+        </div>
+        <div class="person-tag">
+          <div class="person-avatar">🚪</div>
+          <div class="person-info">
+            <div class="person-name">老杨</div>
+            <div class="person-role">已离职原高层领导，离开导致决策真空</div>
+          </div>
+        </div>
+        <div class="person-tag">
+          <div class="person-avatar">🤝</div>
+          <div class="person-info">
+            <div class="person-name">刘总</div>
+            <div class="person-role">潜在合作方，实力待评估</div>
+          </div>
+        </div>
+        <div class="person-tag">
+          <div class="person-avatar">🌍</div>
+          <div class="person-info">
+            <div class="person-name">阿群</div>
+            <div class="person-role">可能需带往哈萨克斯坦，存在协调变数</div>
+          </div>
+        </div>
+        <div class="person-tag">
+          <div class="person-avatar">🔄</div>
+          <div class="person-info">
+            <div class="person-name">罗峰</div>
+            <div class="person-role">已调离原岗位，转向列车相关业务</div>
+          </div>
+        </div>
+      </div>
+
+      <h3>🎬 AI影视标杆案例</h3>
+      <div class="sub-card">
+        <p><strong>《菩提灵石》</strong> — AI漫剧击败真人剧登顶热播榜，被作为AI内容商业化成功的标志性案例。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Section 6: 观察与想法 ── -->
+  <div class="section" id="section6">
+    <div class="section-header" onclick="toggleSection(this)">
+      <h2><span class="section-num">六</span> 我的观察与想法</h2>
+      <span class="section-toggle">▼</span>
+    </div>
+    <div class="section-body">
+
+      <h3>✅ 商业逻辑成立的部分</h3>
+      <div class="risk-grid">
+        <div class="risk-item low">
+          <div class="risk-label">✅ 逻辑成立</div>
+          <div class="risk-title">"AI+虚拟拍摄"混合路线比纯AI路线更务实</div>
+          <div class="risk-desc">纯AI在微表情、情感表达上的"抽卡"问题短期内确实难以解决，混合方案是当前最合理的技术路线。</div>
+        </div>
+        <div class="risk-item low">
+          <div class="risk-label">✅ 逻辑成立</div>
+          <div class="risk-title">东南亚数字内容生产存在真实的成本洼地</div>
+          <div class="risk-desc">利用中国技术优势+东南亚低成本的价差确实有利可图，类似早年制造业出海的逻辑。</div>
+        </div>
+        <div class="risk-item low">
+          <div class="risk-label">✅ 逻辑成立</div>
+          <div class="risk-title">音乐赛道先行策略明智</div>
+          <div class="risk-desc">音乐的合规门槛低、投入小、见效快，作为验证商业模式的起点非常合理。</div>
+        </div>
+        <div class="risk-item low">
+          <div class="risk-label">✅ 逻辑成立</div>
+          <div class="risk-title">"素人明星"是关键闭环</div>
+          <div class="risk-desc">没有偶像变现链条的AI内容生产会陷入算力内卷。明星IP是流量变现的关键锚点。</div>
+        </div>
+      </div>
+
+      <h3>⚠️ 风险评估</h3>
+      <div class="risk-grid">
+        <div class="risk-item high">
+          <div class="risk-label">🔴 高风险</div>
+          <div class="risk-title">项目高度依赖大碗米线个人</div>
+          <div class="risk-desc">整个战略框架、政策资源、资金通道几乎全部系于一人。他提到可能调离总部，一旦发生，现有项目体系可能瓦解。这是最大的单点故障风险。</div>
+        </div>
+        <div class="risk-item high">
+          <div class="risk-label">🔴 高风险</div>
+          <div class="risk-title">资金链条脆弱</div>
+          <div class="risk-desc">中央资金仅占25%，其余自筹，而项目尚未获批确认。3000万的越南投入对团队来说压力不小，资金到位存在很大不确定性。</div>
+        </div>
+        <div class="risk-item mid">
+          <div class="risk-label">🟡 中风险</div>
+          <div class="risk-title">多线并行，精力分散</div>
+          <div class="risk-desc">越南、老挝、柬埔寨、哈萨克斯坦同时推进，加上OPC网络、音乐赛道、虚拟拍摄——以当前团队规模（实质上三个人）来看，执行力严重不足。</div>
+        </div>
+        <div class="risk-item mid">
+          <div class="risk-label">🟡 中风险</div>
+          <div class="risk-title">越南市场准入风险被低估</div>
+          <div class="risk-desc">越南对外资进入文化领域有较严格的限制，意识形态审查和本地合作要求可能远超预期。</div>
+        </div>
+        <div class="risk-item mid">
+          <div class="risk-label">🟡 中风险</div>
+          <div class="risk-title">"引导基金+控股"模式法律可行性存疑</div>
+          <div class="risk-desc">不同国家对外资控股、文化领域投资有不同限制，需要专业的法律和财务尽调。</div>
+        </div>
+        <div class="risk-item high">
+          <div class="risk-label">🔴 高风险</div>
+          <div class="risk-title">国企体制内外的角色冲突</div>
+          <div class="risk-desc">山冬直接提出了"师徒几人的私人利益如何与广电公事平衡"的问题，这个矛盾没有得到正面回答。利用国资平台资源做事，同时谋求个人商业利益，存在合规风险。</div>
+        </div>
+      </div>
+
+      <h3>🔍 值得深挖的方向</h3>
+      <div class="opp-grid">
+        <div class="opp-card">
+          <div class="opp-card-num">方向 01</div>
+          <div class="opp-card-title">越南MCN/艺人经纪市场的真实情况</div>
+          <div class="opp-card-desc">这是整个商业闭环能否成立的关键验证点，建议在海上牧云5月考察前做充分的桌面研究。</div>
+        </div>
+        <div class="opp-card">
+          <div class="opp-card-num">方向 02</div>
+          <div class="opp-card-title">老挝广投200亿算力投资的应用层需求</div>
+          <div class="opp-card-desc">如果能成为这笔巨额算力投资的应用层合作方，将是极强的资源杠杆。</div>
+        </div>
+        <div class="opp-card">
+          <div class="opp-card-num">方向 03</div>
+          <div class="opp-card-title">V2 AGI社区模式的可复制性</div>
+          <div class="opp-card-desc">如果能将"政府支持+线下社区+AI生产力"模式复制到云南7000平空间，有很大的想象空间。</div>
+        </div>
+        <div class="opp-card">
+          <div class="opp-card-num">方向 04</div>
+          <div class="opp-card-title">音乐选秀作为最小可行产品（MVP）</div>
+          <div class="opp-card-desc">这是风险最低、验证速度最快的路径，建议全力推进，用结果说话。</div>
+        </div>
+      </div>
+
+      <h3>🎤 会议氛围观察</h3>
+      <div class="sub-card">
+        <ul>
+          <li><strong>大碗米线（师傅）</strong>是绝对的主导者和战略设计师，话语权最大，决策集中度极高</li>
+          <li><strong>海上牧云（师兄）</strong>是执行层角色，务实但承受着巨大的组织压力，对宏大叙事有时"礼节性附和"</li>
+          <li><strong>山冬</strong>在技术趋势判断和行业案例分享上有独到贡献，主动承担了线下调研和资源对接的角色</li>
+          <li>会议话题跳跃性较大，中间穿插了泼水节、军火生意、司法案件等无关话题，<strong>效率有优化空间</strong></li>
+          <li>团队整体氛围信任度高，但战略共识的深度可能不够——海上牧云的多次简短回应背后可能存在<strong>未表达的疑虑</strong></li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <footer class="footer">
+    报告生成时间：2026年4月16日 · 基于腾讯会议自动转录文本分析 · 已纠正转录错误，部分人名/机构名可能仍有偏差
+  </footer>
+</div>
+
+<script>
+// ── Section Collapse/Expand ──
+function toggleSection(header) {
+  const section = header.parentElement;
+  const body = section.querySelector('.section-body');
+  if (section.classList.contains('collapsed')) {
+    section.classList.remove('collapsed');
+    body.style.maxHeight = body.scrollHeight + 'px';
+    setTimeout(() => { body.style.maxHeight = 'none'; }, 400);
+    body.style.opacity = '1';
+  } else {
+    body.style.maxHeight = body.scrollHeight + 'px';
+    requestAnimationFrame(() => {
+      section.classList.add('collapsed');
+      body.style.opacity = '0';
+    });
+  }
+}
+
+// ── Navigation ──
+document.querySelectorAll('.nav-link').forEach(link => {
+  link.addEventListener('click', function(e) {
+    e.preventDefault();
+    const targetId = this.getAttribute('data-target');
+    const target = document.getElementById(targetId);
+    if (target) {
+      // Expand if collapsed
+      if (target.classList.contains('collapsed')) {
+        toggleSection(target.querySelector('.section-header'));
+      }
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    // Close mobile nav
+    document.getElementById('navLinks').classList.remove('open');
+  });
+});
+
+// Active nav highlight
+function updateActiveNav() {
+  const sections = document.querySelectorAll('.section');
+  const navLinks = document.querySelectorAll('.nav-link');
+  let current = '';
+  sections.forEach(sec => {
+    const rect = sec.getBoundingClientRect();
+    if (rect.top <= 120) current = sec.id;
+  });
+  navLinks.forEach(link => {
+    link.classList.toggle('active', link.getAttribute('data-target') === current);
+  });
+}
+
+// Scroll shadow + active
+window.addEventListener('scroll', () => {
+  document.getElementById('topNav').classList.toggle('scrolled', window.scrollY > 10);
+  updateActiveNav();
+});
+
+// Mobile nav toggle
+document.getElementById('navToggle').addEventListener('click', () => {
+  document.getElementById('navLinks').classList.toggle('open');
+});
+
+// ── Table Sorting ──
+(function() {
+  const table = document.getElementById('actionTable');
+  if (!table) return;
+  const headers = table.querySelectorAll('thead th');
+  let currentSort = { col: -1, asc: true };
+
+  headers.forEach(th => {
+    th.addEventListener('click', function() {
+      const col = parseInt(this.getAttribute('data-col'));
+      const asc = currentSort.col === col ? !currentSort.asc : true;
+      currentSort = { col, asc };
+
+      headers.forEach(h => { h.classList.remove('sort-asc', 'sort-desc'); });
+      this.classList.add(asc ? 'sort-asc' : 'sort-desc');
+
+      const tbody = table.querySelector('tbody');
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+      rows.sort((a, b) => {
+        const aText = a.children[col].textContent.trim();
+        const bText = b.children[col].textContent.trim();
+        const aNum = parseFloat(aText);
+        const bNum = parseFloat(bText);
+        if (!isNaN(aNum) && !isNaN(bNum)) {
+          return asc ? aNum - bNum : bNum - aNum;
+        }
+        return asc ? aText.localeCompare(bText, 'zh') : bText.localeCompare(aText, 'zh');
+      });
+      rows.forEach(row => tbody.appendChild(row));
+    });
+  });
+})();
+
+// ── Search ──
+(function() {
+  const input = document.getElementById('searchInput');
+  const dropdown = document.getElementById('searchDropdown');
+  let debounceTimer = null;
+
+  // Build searchable index
+  function buildIndex() {
+    const items = [];
+    document.querySelectorAll('.section').forEach(sec => {
+      const sectionTitle = sec.querySelector('.section-header h2').textContent.trim();
+      const body = sec.querySelector('.section-body');
+      if (!body) return;
+      // Index paragraphs, list items, table cells
+      const elements = body.querySelectorAll('p, li, td, h3, h4, .risk-title, .risk-desc, .opp-card-title, .opp-card-desc, .person-name, .person-role');
+      elements.forEach(el => {
+        const text = el.textContent.trim();
+        if (text.length > 2) {
+          items.push({ text, sectionTitle, sectionId: sec.id, element: el });
+        }
+      });
+    });
+    return items;
+  }
+
+  let index = null;
+
+  input.addEventListener('focus', () => {
+    if (!index) index = buildIndex();
+  });
+
+  input.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      const query = input.value.trim();
+      if (query.length < 2) {
+        dropdown.classList.remove('show');
+        dropdown.innerHTML = '';
+        return;
+      }
+      if (!index) index = buildIndex();
+
+      const results = index.filter(item =>
+        item.text.toLowerCase().includes(query.toLowerCase())
+      ).slice(0, 15);
+
+      if (results.length === 0) {
+        dropdown.innerHTML = '<div class="search-no-result">未找到匹配结果</div>';
+      } else {
+        dropdown.innerHTML = results.map((r, i) => {
+          const highlighted = highlightText(r.text, query);
+          return `<div class="search-result-item" data-idx="${i}">
+            <div>${highlighted}</div>
+            <div class="search-result-section">📍 ${r.sectionTitle}</div>
+          </div>`;
+        }).join('');
+
+        dropdown.querySelectorAll('.search-result-item').forEach((item, i) => {
+          item.addEventListener('click', () => {
+            const result = results[i];
+            const section = document.getElementById(result.sectionId);
+            if (section && section.classList.contains('collapsed')) {
+              toggleSection(section.querySelector('.section-header'));
+            }
+            setTimeout(() => {
+              result.element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              result.element.classList.add('search-highlight');
+              setTimeout(() => result.element.classList.remove('search-highlight'), 2000);
+            }, 300);
+            dropdown.classList.remove('show');
+            input.value = '';
+          });
+        });
+      }
+      dropdown.classList.add('show');
+    }, 250);
+  });
+
+  // Close dropdown on outside click
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.search-box')) {
+      dropdown.classList.remove('show');
+    }
+  });
+
+  function highlightText(text, query) {
+    // Truncate around match
+    const lowerText = text.toLowerCase();
+    const idx = lowerText.indexOf(query.toLowerCase());
+    let start = Math.max(0, idx - 30);
+    let end = Math.min(text.length, idx + query.length + 50);
+    let snippet = (start > 0 ? '...' : '') + text.slice(start, end) + (end < text.length ? '...' : '');
+    // Highlight
+    const regex = new RegExp(`(${escapeRegex(query)})`, 'gi');
+    return snippet.replace(regex, '<mark>$1</mark>');
+  }
+
+  function escapeRegex(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+})();
+
+// ── Init: set section bodies to auto height ──
+document.querySelectorAll('.section-body').forEach(body => {
+  body.style.maxHeight = 'none';
+  body.style.opacity = '1';
+});
+</script>
+
+</body>
+</html>
